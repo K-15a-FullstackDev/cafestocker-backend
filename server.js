@@ -5,6 +5,8 @@ const cors = require("cors");
 const app = express();
 app.use(cors());
 app.use(express.json());
+const testRoutes = require("./src/routes/test");
+app.use("/test", testRoutes);
 
 // healthcheck
 app.get("/health", (req, res) => {
