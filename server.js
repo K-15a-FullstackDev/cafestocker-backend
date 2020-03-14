@@ -8,6 +8,9 @@ app.use(express.json());
 const testRoutes = require("./src/routes/test");
 app.use("/test", testRoutes);
 
+const itemsRoutes = require("./src/routes/items");
+app.use("/items", itemsRoutes);
+
 // healthcheck
 app.get("/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
