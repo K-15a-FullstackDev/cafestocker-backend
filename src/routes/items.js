@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../db/pool");
+const { sendLowStockSMS } = require("../services/alerts");
 
 // CREATE
 router.post("/", async (req, res) => {
@@ -65,6 +66,18 @@ router.put("/:id", async (req, res) => {
     res.status(500).json({ error: "update failed" });
   }
 });
+
+const [chkRows] = await pool.query("SELECT * FROM items WHERE id = ?", [
+  result?.insertId || req.params.id,
+]);
+const item = chkRows[0];
+if (item && item.quantity <= item.threshold && item.threshold > 0) {
+  try {
+    await sendLowStockSMS(item);
+  } catch (e) {
+    console.error("SMS failed", e);
+  }
+}
 
 // DELETE
 router.delete("/:id", async (req, res) => {
